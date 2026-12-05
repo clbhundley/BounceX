@@ -304,8 +304,18 @@ func _input(event):
 		get_viewport().gui_get_focus_owner().release_focus()
 
 
-func _on_gamepad_remapping_pressed() -> void:
-	$GamepadRemapping/GamepadRemapDialog.popup_centered()
+## Opened as large as the window comfortably allows, up to a point, since the
+## taller the lists the less there is to scroll. The size is set again once it
+## is open, since opening rebuilds the rows, and that shrinks the dialog back
+## to the least its contents need.
+func _on_remap_keybinds_pressed() -> void:
+	var dialog: AcceptDialog = $RemapKeybinds/RemapDialog
+	var view := Vector2i(get_viewport_rect().size)
+	var wanted := Vector2i(mini(1000, view.x - 40), int(view.y * 0.9))
+	var rect := Rect2i((view - wanted) / 2, wanted)
+	dialog.popup(rect)
+	dialog.size = rect.size
+	dialog.position = rect.position
 
 
 func _on_waveform_options_pressed() -> void:

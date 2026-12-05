@@ -446,69 +446,12 @@ func load_config() -> void:
 		bx.get_node('MarkersMenu/HBox/Trans').selected = config.get_value('easings', 'trans')
 	
 	load_colors()
-	_load_gamepad_bindings()
+	_load_bindings()
 
 
-func _load_gamepad_bindings() -> void:
-	const ACTIONS := [
-		"record", "play", "menu", "go_to_start",
-		"depth_0", "depth_1", "depth_2", "depth_3", "depth_4",
-		"depth_5", "depth_6", "depth_7", "depth_8", "depth_9", "depth_10",
-	]
-	const DEFAULTS := {
-		"record":      {"deadzone": 0.5, "events": [{"type": "button", "index": 11}, {"type": "button", "index": 4}]},
-		"play":        {"deadzone": 0.5, "events": [{"type": "button", "index": 14}, {"type": "button", "index": 6}]},
-		"menu":        {"deadzone": 0.5, "events": [{"type": "button", "index": 12}]},
-		"go_to_start": {"deadzone": 0.5, "events": [{"type": "button", "index": 13}]},
-		"depth_0":     {"deadzone": 0.1, "events": [{"type": "button", "index": 9},  {"type": "motion", "axis": 3, "value": 1.0}]},
-		"depth_2":     {"deadzone": 0.1, "events": [{"type": "button", "index": 2},  {"type": "motion", "axis": 4, "value": 1.0}]},
-		"depth_5":     {"deadzone": 0.1, "events": [{"type": "button", "index": 0},  {"type": "motion", "axis": 3, "value": -1.0}, {"type": "motion", "axis": 1, "value": 1.0}]},
-		"depth_8":     {"deadzone": 0.1, "events": [{"type": "button", "index": 1},  {"type": "motion", "axis": 5, "value": 1.0}]},
-		"depth_10":    {"deadzone": 0.1, "events": [{"type": "button", "index": 10}, {"type": "motion", "axis": 1, "value": -1.0}]},
-	}
-	if not config.has_section('gamepad'):
-		for action in DEFAULTS:
-			set_config('gamepad', action, DEFAULTS[action])
-		config.load(config_path)
-	for action in ACTIONS:
-		if not config.has_section_key('gamepad', action):
-			continue
-		var saved = config.get_value('gamepad', action)
-		if not saved:
-			continue
-		for old in InputMap.action_get_events(action):
-			if old is InputEventJoypadButton or old is InputEventJoypadMotion:
-				InputMap.action_erase_event(action, old)
-		# New combined format: {"events": [...], "deadzone": float}
-		# Old formats: Array of dicts, or single dict — events only, no deadzone
-		var event_list: Array
-		if saved is Dictionary and saved.has("events"):
-			event_list = saved["events"]
-			if saved.has("deadzone"):
-				InputMap.action_set_deadzone(action, saved["deadzone"])
-		elif saved is Array:
-			event_list = saved
-		else:
-			event_list = [saved]
-		for ev_data in event_list:
-			var ev: InputEvent = null
-			match ev_data.get("type", ""):
-				"button":
-					var b := InputEventJoypadButton.new()
-					b.button_index = ev_data["index"]
-					ev = b
-				"motion":
-					var m := InputEventJoypadMotion.new()
-					m.axis       = ev_data["axis"]
-					m.axis_value = ev_data["value"]
-					ev = m
-			if ev:
-				InputMap.action_add_event(action, ev)
-		# Fallback: load deadzone from old separate section if present
-		if config.has_section_key('gamepad_deadzone', action):
-			var dz = config.get_value('gamepad_deadzone', action)
-			if dz != null:
-				InputMap.action_set_deadzone(action, dz)
+func _load_bindings() -> void:
+	Bindings.load_gamepad(config)
+	Bindings.load_keyboard(config)
 
 
 func check_migration() -> void:

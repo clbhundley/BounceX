@@ -41,6 +41,7 @@
 [ext_resource type="Script" uid="uid://uib12yuil3uo" path="res://gamepad_remap.gd" id="33_wnxtc"]
 [ext_resource type="Script" uid="uid://ok0ajrt0ljp8" path="res://action_zone_dialog.gd" id="50_zdlg"]
 [ext_resource type="Script" uid="uid://c115vdfobgmsx" path="res://patch_preview.gd" id="51_zprev"]
+[ext_resource type="Script" uid="uid://cnbn4ab8l6isq" path="res://keyboard_remap.gd" id="52_kbrm"]
 [ext_resource type="Script" uid="uid://mmef45gvxd6x" path="res://video_player.gd" id="video_player_script"]
 
 [sub_resource type="Gradient" id="Gradient_gixs1"]
@@ -1093,38 +1094,129 @@ layout_mode = 2
 max_value = 10000.0
 value = 300.0
 
-[node name="GamepadRemapping" type="Button" parent="Menu/Options" unique_id=1925153020]
+[node name="RemapKeybinds" type="Button" parent="Menu/Options" unique_id=1925153020]
 layout_mode = 2
 focus_mode = 0
-text = "Gamepad Remapping"
+text = "Remap Keybinds"
 alignment = 0
 
-[node name="GamepadRemapDialog" type="AcceptDialog" parent="Menu/Options/GamepadRemapping" unique_id=64453785]
+[node name="RemapDialog" type="AcceptDialog" parent="Menu/Options/RemapKeybinds" unique_id=64453785]
 oversampling_override = 1.0
+title = "Remap Keybinds"
 position = Vector2i(0, 36)
 size = Vector2i(1000, 700)
 theme = ExtResource("33_jwkas")
 ok_button_text = "   OK   "
-script = ExtResource("33_wnxtc")
 
-[node name="VBox" type="VBoxContainer" parent="Menu/Options/GamepadRemapping/GamepadRemapDialog" unique_id=383874630]
+[node name="Tabs" type="TabContainer" parent="Menu/Options/RemapKeybinds/RemapDialog" unique_id=1946288564]
 offset_left = 8.0
 offset_top = 8.0
 offset_right = 992.0
-offset_bottom = 555.0
+offset_bottom = 651.0
+current_tab = 0
 
-[node name="Scroll" type="ScrollContainer" parent="Menu/Options/GamepadRemapping/GamepadRemapDialog/VBox" unique_id=1555051071]
-custom_minimum_size = Vector2(0, 565)
+[node name="Keyboard & Mouse" type="VBoxContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs" unique_id=742841934]
 layout_mode = 2
+theme_override_constants/separation = 8
+script = ExtResource("52_kbrm")
+metadata/_tab_index = 0
 
-[node name="Rows" type="VBoxContainer" parent="Menu/Options/GamepadRemapping/GamepadRemapDialog/VBox/Scroll" unique_id=742088318]
+[node name="Scroll" type="ScrollContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Keyboard & Mouse" unique_id=1776806608]
+custom_minimum_size = Vector2(0, 480)
 layout_mode = 2
-theme_override_constants/separation = 6
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
-[node name="ResetAll" type="Button" parent="Menu/Options/GamepadRemapping/GamepadRemapDialog/VBox" unique_id=1821721132]
+[node name="Margin" type="MarginContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Keyboard & Mouse/Scroll" unique_id=689341715]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="Columns" type="HBoxContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Keyboard & Mouse/Scroll/Margin" unique_id=113829921]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Left" type="VBoxContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Keyboard & Mouse/Scroll/Margin/Columns" unique_id=650136906]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Right" type="VBoxContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Keyboard & Mouse/Scroll/Margin/Columns" unique_id=265798319]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Footer" type="HBoxContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Keyboard & Mouse" unique_id=1391776705]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Status" type="Label" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Keyboard & Mouse/Footer" unique_id=1420695424]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RemapStatus"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ResetAll" type="Button" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Keyboard & Mouse/Footer" unique_id=1964194339]
 layout_mode = 2
 focus_mode = 0
-text = "Reset All"
+theme_override_font_sizes/font_size = 18
+text = "  Reset to Defaults  "
+
+[node name="Gamepad" type="VBoxContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs" unique_id=1048928183]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+script = ExtResource("33_wnxtc")
+metadata/_tab_index = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Gamepad" unique_id=1987382352]
+custom_minimum_size = Vector2(0, 480)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Gamepad/Scroll" unique_id=1638673924]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="Columns" type="HBoxContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Gamepad/Scroll/Margin" unique_id=803813586]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Left" type="VBoxContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Gamepad/Scroll/Margin/Columns" unique_id=1189758365]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Right" type="VBoxContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Gamepad/Scroll/Margin/Columns" unique_id=374137831]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Footer" type="HBoxContainer" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Gamepad" unique_id=192261009]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Status" type="Label" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Gamepad/Footer" unique_id=1002111067]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"RemapStatus"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ResetAll" type="Button" parent="Menu/Options/RemapKeybinds/RemapDialog/Tabs/Gamepad/Footer" unique_id=615210142]
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "  Reset to Defaults  "
 
 [node name="WaveformOptions" type="Button" parent="Menu/Options" unique_id=499146441]
 layout_mode = 2
@@ -2570,7 +2662,7 @@ text = "Markers Pasted"
 [connection signal="value_changed" from="Menu/Options/PathSettings/PathSettingsDialog/PathOptions/PathThickness" to="Menu/Options" method="_on_path_thickness_value_changed"]
 [connection signal="value_changed" from="Menu/Options/PathSettings/PathSettingsDialog/PathOptions/RenderResolution/Values/X" to="Menu/Options/PathSettings/PathSettingsDialog/PathOptions/RenderResolution" method="_on_x_value_changed"]
 [connection signal="value_changed" from="Menu/Options/PathSettings/PathSettingsDialog/PathOptions/RenderResolution/Values/Y" to="Menu/Options/PathSettings/PathSettingsDialog/PathOptions/RenderResolution" method="_on_y_value_changed"]
-[connection signal="pressed" from="Menu/Options/GamepadRemapping" to="Menu/Options" method="_on_gamepad_remapping_pressed"]
+[connection signal="pressed" from="Menu/Options/RemapKeybinds" to="Menu/Options" method="_on_remap_keybinds_pressed"]
 [connection signal="pressed" from="Menu/Options/WaveformOptions" to="Menu/Options" method="_on_waveform_options_pressed"]
 [connection signal="pressed" from="Menu/Options/ChangeColors" to="Menu/Options" method="_on_change_colors_pressed"]
 [connection signal="pressed" from="Menu/Options/ExportFunscripts" to="Menu/Options" method="_on_export_funscripts_pressed"]
