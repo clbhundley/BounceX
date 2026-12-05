@@ -67,6 +67,8 @@ func _init():
 
 
 func _ready():
+	# Anything smaller is left to whoever wants it.
+	get_window().min_size = Vector2i(300, 64)
 	Data.load_config()
 	$Path.gradient.set_offset(1, 1.0)
 	$Path.width = %PathOptions/PathThickness.value

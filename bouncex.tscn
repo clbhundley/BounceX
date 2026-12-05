@@ -42,6 +42,7 @@
 [ext_resource type="Script" uid="uid://ok0ajrt0ljp8" path="res://action_zone_dialog.gd" id="50_zdlg"]
 [ext_resource type="Script" uid="uid://c115vdfobgmsx" path="res://patch_preview.gd" id="51_zprev"]
 [ext_resource type="Script" uid="uid://cnbn4ab8l6isq" path="res://keyboard_remap.gd" id="52_kbrm"]
+[ext_resource type="Script" uid="uid://cj75o6jwie14l" path="res://display_mode.gd" id="53_dmode"]
 [ext_resource type="Script" uid="uid://mmef45gvxd6x" path="res://video_player.gd" id="video_player_script"]
 
 [sub_resource type="Gradient" id="Gradient_gixs1"]
@@ -88,27 +89,6 @@ func _on_x_value_changed(value):
 
 func _on_y_value_changed(value):
 	Data.set_config('user', 'render_resolution:y', value)
-"
-
-[sub_resource type="GDScript" id="GDScript_nob1l"]
-script/source = "extends VBoxContainer
-
-func _ready():
-	match DisplayServer.window_get_mode():
-		DisplayServer.WINDOW_MODE_WINDOWED:
-			$OptionButton.select(0)
-		DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
-			$OptionButton.select(1)
-
-func _on_option_button_item_selected(index):
-	var display_mode:int
-	match index:
-		0:
-			display_mode = DisplayServer.WINDOW_MODE_WINDOWED
-		1:
-			display_mode = DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
-	DisplayServer.window_set_mode(display_mode)
-	Data.set_config('user', 'display_mode', index)
 "
 
 [sub_resource type="GDScript" id="GDScript_a4j0w"]
@@ -1857,7 +1837,7 @@ popup/item_0/id = 0
 
 [node name="DisplayMode" type="VBoxContainer" parent="Menu/Options" unique_id=1034179227]
 layout_mode = 2
-script = SubResource("GDScript_nob1l")
+script = ExtResource("53_dmode")
 
 [node name="Label" type="Label" parent="Menu/Options/DisplayMode" unique_id=184790298]
 layout_mode = 2

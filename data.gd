@@ -411,10 +411,8 @@ func load_config() -> void:
 		bx.get_node('Header/MenuButton').button_pressed = true
 	
 	if config.has_section_key('user', 'display_mode'):
-		var display := bx.get_node('Menu/Options/DisplayMode')
-		var mode    = config.get_value('user', 'display_mode')
-		display._on_option_button_item_selected(mode)
-		display.get_node('OptionButton').selected = mode
+		bx.get_node('Menu/Options/DisplayMode').apply_saved(
+			config.get_value('user', 'display_mode'))
 	
 	if config.has_section_key('user', 'track'):
 		var track_title: String = config.get_value('user', 'track')

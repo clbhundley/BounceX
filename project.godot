@@ -25,6 +25,12 @@ config/windows_native_icon="res://icon.ico"
 
 Data="*uid://b0dl7g2046h02"
 
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/size/mode=2
+
 [filesystem]
 
 import/blender/enabled=false
