@@ -121,6 +121,12 @@ func flush_path_save() -> void:
 
 
 func save_path(file_path: String = get_file_path()) -> void:
+	# Nothing should produce a depth that is not a number any more, but if
+	# something does, the file on disk is what must not suffer for it.
+	var repaired := repair_depths(bx.marker_data)
+	if repaired > 0:
+		printerr("repaired %d marker depths before saving %s" % [repaired, file_path])
+		_report_repaired_depths(repaired)
 	var file := FileAccess.open(file_path, FileAccess.WRITE)
 	if not file:
 		return
@@ -151,11 +157,48 @@ func load_path(file_path: String) -> void:
 	var marker_data := {}
 	for key in parsed["markers"]:
 		marker_data[int(key)] = parsed["markers"][key]
+	var repaired := repair_depths(marker_data)
 	bx.marker_data = marker_data
 	if marker_data.is_empty():
 		bx.marker_data[0] = [0, 0, 0, 0]
 	bx.define_path(false)
 	bx.get_node('Markers').set_markers()
+	_report_repaired_depths(repaired)
+
+
+## What a marker's depth becomes when what was kept is not a number at all.
+const REPAIRED_DEPTH := 0.5
+
+## Puts right every marker depth that is not a finite number, as any worked
+## out while the path area was zero would be. Written out, those become null or
+## an exponent too large to read back, and a path cannot be built from them, so
+## a file holding one would not open. An infinite depth goes to the nearer
+## edge, and a missing one to the middle. Timing and everything else about the
+## marker are left alone. Returns how many were put right.
+func repair_depths(markers: Dictionary) -> int:
+	var repaired := 0
+	for frame in markers:
+		var marker = markers[frame]
+		if not marker is Array or marker.is_empty():
+			continue
+		var depth = marker[0]
+		if depth is int or (depth is float and is_finite(depth)):
+			continue
+		if depth is float and is_inf(depth):
+			marker[0] = clampf(depth, 0.0, 1.0)
+		else:
+			marker[0] = REPAIRED_DEPTH
+		repaired += 1
+	return repaired
+
+
+func _report_repaired_depths(count: int) -> void:
+	if count == 0:
+		return
+	bx.get_node('Menu/Controls')._show_notice(
+		("%d marker%s in this path had a damaged depth and %s been reset.\n" +
+		"Their timing is unchanged, but their depths should be checked.") %
+		[count, "" if count == 1 else "s", "has" if count == 1 else "have"])
 
 
 ## Silence needs no fidelity, so a blank track is written at a rate where an

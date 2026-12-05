@@ -1030,7 +1030,7 @@ value = 0.6
 
 [node name="PathArea" type="SpinBox" parent="Menu/Options/PathSettings/PathSettingsDialog/PathOptions" unique_id=647069361]
 layout_mode = 2
-min_value = 1.0
+min_value = 20.0
 max_value = 10000.0
 value = 200.0
 prefix = "Path Vertical Area:"

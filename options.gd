@@ -51,7 +51,12 @@ func _ready():
 		%PathOptions/PathSpeed/HSlider.value = %PathOptions/PathSpeed/HSlider.value
 	
 	if config.has_section_key('path', 'path_area'):
-		var value = config.get_value('path', 'path_area')
+		# Clamped before it is used, since an area saved before the limit
+		# existed could be zero, and depths worked out against a zero area
+		# are not numbers.
+		var area: SpinBox = %PathOptions/PathArea
+		var value := clampi(int(config.get_value('path', 'path_area')),
+			int(area.min_value), int(area.max_value))
 		_on_path_area_value_changed(value)
 		%PathOptions/PathArea.value = value
 	else:
