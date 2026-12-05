@@ -66,6 +66,8 @@ func _ready():
 		%Markers.custom_marker_name = config.get_value('path', 'marker_image')
 	if config.has_section_key('path', 'ball_image'):
 		owner.custom_ball_name = config.get_value('path', 'ball_image')
+	if config.has_section_key('path', 'zone_image'):
+		owner.custom_zone_name = config.get_value('path', 'zone_image')
 	if config.has_section_key('path', 'classic_mode'):
 		$ClassicMode.set_pressed_no_signal(config.get_value('path', 'classic_mode'))
 	
@@ -78,9 +80,11 @@ func _apply_classic_mode() -> void:
 	var enabled: bool = $ClassicMode.button_pressed
 	refresh_marker_images()
 	refresh_ball_images()
+	refresh_zone_images()
 	owner.set_classic_mode(enabled)
 	$ActionZone.visible = enabled
 	$MarkerImage.visible = enabled
+	$ZoneImage.visible = enabled
 	$BallImage.visible = not enabled
 
 
@@ -96,6 +100,12 @@ func refresh_marker_images() -> void:
 func refresh_ball_images() -> void:
 	var chosen: String = owner.custom_ball_name
 	owner.set_custom_ball(_fill_image_list($BallImage/OptionButton, chosen))
+
+
+## The action zone draws from the same images too.
+func refresh_zone_images() -> void:
+	var chosen: String = owner.custom_zone_name
+	owner.set_custom_zone(_fill_image_list($ZoneImage/HBox/OptionButton, chosen))
 
 
 ## Fills a list with the built in choice and every image brought in, selecting
@@ -127,6 +137,28 @@ func select_ball_image(file_name: String) -> void:
 	Data.set_config('path', 'ball_image', file_name)
 
 
+## Brings a newly added image into the list, makes it the action zone, and
+## opens the zone's settings, since a new image rarely suits the margins it is
+## given to start with.
+func select_zone_image(file_name: String) -> void:
+	owner.custom_zone_name = file_name
+	refresh_zone_images()
+	Data.set_config('path', 'zone_image', file_name)
+	_on_zone_edit_pressed()
+
+
+func _on_zone_image_selected(index: int) -> void:
+	var button: OptionButton = $ZoneImage/HBox/OptionButton
+	var file_name := "" if index == 0 else button.get_item_text(index)
+	owner.set_custom_zone(file_name)
+	Data.set_config('path', 'zone_image', file_name)
+
+
+## Opened both from here and from dropping an image in.
+func _on_zone_edit_pressed() -> void:
+	$ZoneImage/ZoneDialog.edit()
+
+
 func _on_ball_image_selected(index: int) -> void:
 	var button: OptionButton = $BallImage/OptionButton
 	var file_name := "" if index == 0 else button.get_item_text(index)
@@ -144,11 +176,13 @@ func _on_marker_image_selected(index: int) -> void:
 func _on_classic_mode_toggled(toggled: bool) -> void:
 	if toggled:
 		refresh_marker_images()
+		refresh_zone_images()
 	else:
 		refresh_ball_images()
 	owner.set_classic_mode(toggled)
 	$ActionZone.visible = toggled
 	$MarkerImage.visible = toggled
+	$ZoneImage.visible = toggled
 	$BallImage.visible = not toggled
 	Data.set_config('path', 'classic_mode', toggled)
 

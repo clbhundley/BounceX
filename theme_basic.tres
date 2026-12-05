@@ -7,6 +7,22 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f0cus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.56, 0.72, 0.88, 0.85)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3llay"]
 bg_color = Color(0.30692276, 0.30692267, 0.30692264, 0.81960785)
 corner_radius_top_left = 5
@@ -39,6 +55,7 @@ shadow_size = 1
 
 [resource]
 Button/styles/disabled = SubResource("StyleBoxFlat_6qaoa")
+Button/styles/focus = SubResource("StyleBoxFlat_f0cus")
 Button/styles/hover = SubResource("StyleBoxFlat_3llay")
 Button/styles/hover_pressed = SubResource("StyleBoxFlat_wnxtc")
 Button/styles/normal = SubResource("StyleBoxFlat_jwkas")

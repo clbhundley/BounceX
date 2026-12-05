@@ -35,9 +35,12 @@
 [ext_resource type="Script" uid="uid://viu0qeogdrek" path="res://generate_cycle.gd" id="28_camxn"]
 [ext_resource type="Texture2D" uid="uid://cvdu2l73nu3mw" path="res://textures/key_map.svg" id="29_dh5m7"]
 [ext_resource type="Texture2D" uid="uid://4gt7poc6r8ta" path="res://textures/right_click.png" id="30_ju7a3"]
+[ext_resource type="LabelSettings" uid="uid://qdocyiqrf6x2" path="res://font/default_small_bold.tres" id="31_ak1ar"]
 [ext_resource type="Script" uid="uid://b2dh4aoxsqaro" path="res://waveform_view.gd" id="31_avrwg"]
 [ext_resource type="Theme" uid="uid://cmg45ext3ht7" path="res://theme_basic.tres" id="33_jwkas"]
 [ext_resource type="Script" uid="uid://uib12yuil3uo" path="res://gamepad_remap.gd" id="33_wnxtc"]
+[ext_resource type="Script" uid="uid://ok0ajrt0ljp8" path="res://action_zone_dialog.gd" id="50_zdlg"]
+[ext_resource type="Script" uid="uid://c115vdfobgmsx" path="res://patch_preview.gd" id="51_zprev"]
 [ext_resource type="Script" uid="uid://mmef45gvxd6x" path="res://video_player.gd" id="video_player_script"]
 
 [sub_resource type="Gradient" id="Gradient_gixs1"]
@@ -964,6 +967,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="UseImageDialog" type="ConfirmationDialog" parent="Menu/Controls" unique_id=1328995752]
+unique_name_in_owner = true
+oversampling_override = 1.0
+title = "Use Image"
+position = Vector2i(0, 36)
+size = Vector2i(450, 140)
+min_size = Vector2i(450, 95)
+theme = ExtResource("33_jwkas")
+ok_button_text = "  Markers  "
+dialog_text = "Use \"%s\" for:"
+cancel_button_text = "  Cancel  "
+
 [node name="Options" type="VBoxContainer" parent="Menu" unique_id=623625081]
 unique_name_in_owner = true
 visible = false
@@ -1503,6 +1518,234 @@ item_count = 1
 popup/item_0/text = "Default"
 popup/item_0/id = 0
 
+[node name="ZoneImage" type="VBoxContainer" parent="Menu/Options" unique_id=1140277029]
+visible = false
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Menu/Options/ZoneImage" unique_id=1140277030]
+layout_mode = 2
+text = "Action Zone Image:"
+horizontal_alignment = 1
+
+[node name="HBox" type="HBoxContainer" parent="Menu/Options/ZoneImage" unique_id=1140277031]
+custom_maximum_size = Vector2(281, -1)
+layout_mode = 2
+
+[node name="OptionButton" type="OptionButton" parent="Menu/Options/ZoneImage/HBox" unique_id=1140277032]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+clip_text = true
+selected = 0
+item_count = 1
+popup/item_0/text = "Default"
+popup/item_0/id = 0
+
+[node name="Edit" type="Button" parent="Menu/Options/ZoneImage/HBox" unique_id=1140277033]
+layout_mode = 2
+focus_mode = 0
+text = "Edit"
+
+[node name="ZoneDialog" type="ConfirmationDialog" parent="Menu/Options/ZoneImage" unique_id=285194848]
+oversampling_override = 1.0
+title = "Action Zone"
+position = Vector2i(0, 36)
+size = Vector2i(663, 680)
+min_size = Vector2i(200, 410)
+theme = ExtResource("33_jwkas")
+ok_button_text = "  OK  "
+cancel_button_text = "  Cancel  "
+script = ExtResource("50_zdlg")
+
+[node name="Columns" type="HBoxContainer" parent="Menu/Options/ZoneImage/ZoneDialog" unique_id=1692259098]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 655.0
+offset_bottom = 367.0
+theme_override_constants/separation = 20
+
+[node name="PreviewColumn" type="VBoxContainer" parent="Menu/Options/ZoneImage/ZoneDialog/Columns" unique_id=2049257060]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ZonePreview" type="Control" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/PreviewColumn" unique_id=738228475]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 240)
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("51_zprev")
+texture = ExtResource("10_azone")
+margins = [12, 12, 12, 12]
+
+[node name="Caption" type="Label" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/PreviewColumn" unique_id=1036931182]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 2
+text = "Drag the lines to set the margins.
+Corners keep their size; the rest
+stretches or tiles to fill the zone."
+horizontal_alignment = 1
+
+[node name="Settings" type="VBoxContainer" parent="Menu/Options/ZoneImage/ZoneDialog/Columns" unique_id=1165210986]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="WidthGrid" type="GridContainer" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings" unique_id=278311834]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="Label" type="Label" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/WidthGrid" unique_id=1897966802]
+layout_mode = 2
+text = "Width:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ZoneWidth" type="SpinBox" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/WidthGrid" unique_id=1875822899]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 600.0
+value = 50.0
+rounded = true
+suffix = "px"
+
+[node name="ZoneDrawCenter" type="CheckBox" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings" unique_id=550646684]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+button_pressed = true
+text = "Draw center"
+
+[node name="MarginsHeading" type="Label" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings" unique_id=703220004]
+layout_mode = 2
+text = "Patch Margins"
+label_settings = ExtResource("31_ak1ar")
+
+[node name="MarginGrid" type="GridContainer" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings" unique_id=691604208]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="LeftLabel" type="Label" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/MarginGrid" unique_id=1315388236]
+layout_mode = 2
+text = "Left:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ZoneMarginLeft" type="SpinBox" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/MarginGrid" unique_id=238551836]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+max_value = 40.0
+value = 12.0
+rounded = true
+suffix = "px"
+
+[node name="RightLabel" type="Label" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/MarginGrid" unique_id=796512125]
+layout_mode = 2
+text = "Right:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ZoneMarginRight" type="SpinBox" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/MarginGrid" unique_id=2025314184]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+max_value = 40.0
+value = 12.0
+rounded = true
+suffix = "px"
+
+[node name="TopLabel" type="Label" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/MarginGrid" unique_id=542612873]
+layout_mode = 2
+text = "Top:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ZoneMarginTop" type="SpinBox" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/MarginGrid" unique_id=479223251]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+max_value = 40.0
+value = 12.0
+rounded = true
+suffix = "px"
+
+[node name="BottomLabel" type="Label" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/MarginGrid" unique_id=959746056]
+layout_mode = 2
+text = "Bottom:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ZoneMarginBottom" type="SpinBox" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/MarginGrid" unique_id=1593049189]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+max_value = 40.0
+value = 12.0
+rounded = true
+suffix = "px"
+
+[node name="ZoneLink" type="CheckBox" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings" unique_id=1896371851]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+button_pressed = true
+text = "Same on every side"
+
+[node name="EdgesHeading" type="Label" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings" unique_id=1213410448]
+layout_mode = 2
+text = "Edges"
+label_settings = ExtResource("31_ak1ar")
+
+[node name="StretchGrid" type="GridContainer" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings" unique_id=1464279200]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="HorizontalLabel" type="Label" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/StretchGrid" unique_id=556529757]
+layout_mode = 2
+text = "Horizontal:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ZoneStretchH" type="OptionButton" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/StretchGrid" unique_id=778651634]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+selected = 0
+item_count = 3
+popup/item_0/text = " Stretch"
+popup/item_0/id = 0
+popup/item_1/text = " Tile"
+popup/item_1/id = 1
+popup/item_2/text = " Tile Fit"
+popup/item_2/id = 2
+
+[node name="VerticalLabel" type="Label" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/StretchGrid" unique_id=607900666]
+layout_mode = 2
+text = "Vertical:"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ZoneStretchV" type="OptionButton" parent="Menu/Options/ZoneImage/ZoneDialog/Columns/Settings/StretchGrid" unique_id=1964152791]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+selected = 0
+item_count = 3
+popup/item_0/text = " Stretch"
+popup/item_0/id = 0
+popup/item_1/text = " Tile"
+popup/item_1/id = 1
+popup/item_2/text = " Tile Fit"
+popup/item_2/id = 2
+
 [node name="BallImage" type="VBoxContainer" parent="Menu/Options" unique_id=1140277026]
 layout_mode = 2
 
@@ -1549,7 +1792,7 @@ offset_right = 137.0
 offset_bottom = -5.0
 grow_vertical = 0
 theme_override_font_sizes/font_size = 17
-text = "BounceX v2.6"
+text = "BounceX v2.6.2"
 vertical_alignment = 1
 metadata/_edit_use_anchors_ = true
 
@@ -2335,6 +2578,8 @@ text = "Markers Pasted"
 [connection signal="toggled" from="Menu/Options/ClassicMode" to="Menu/Options" method="_on_classic_mode_toggled"]
 [connection signal="value_changed" from="Menu/Options/ActionZone/HSlider" to="Menu/Options" method="_on_action_zone_changed"]
 [connection signal="item_selected" from="Menu/Options/MarkerImage/OptionButton" to="Menu/Options" method="_on_marker_image_selected"]
+[connection signal="item_selected" from="Menu/Options/ZoneImage/HBox/OptionButton" to="Menu/Options" method="_on_zone_image_selected"]
+[connection signal="pressed" from="Menu/Options/ZoneImage/HBox/Edit" to="Menu/Options" method="_on_zone_edit_pressed"]
 [connection signal="item_selected" from="Menu/Options/BallImage/OptionButton" to="Menu/Options" method="_on_ball_image_selected"]
 [connection signal="item_selected" from="Menu/Options/DisplayMode/OptionButton" to="Menu/Options/DisplayMode" method="_on_option_button_item_selected"]
 [connection signal="mouse_entered" from="Menu/Version/Button" to="Menu/Version/Button" method="_on_mouse_entered"]

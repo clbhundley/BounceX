@@ -10,3 +10,7 @@ temp/
 
 # Windows editor temp files
 ~*.TMP
+
+# Copies of GDExtension libraries the editor loads in place of the originals,
+# so the originals are free to be replaced while it runs
+~*.dll

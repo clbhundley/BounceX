@@ -36,15 +36,24 @@ var control_pressed: bool
 var classic_mode: bool
 var action_zone: float = 0.5
 
-## How wide the zone is drawn. Its height follows the path, since a marker can
-## land anywhere between the two lines.
-const ACTION_ZONE_WIDTH := 50.0
+## How the built in zone is drawn. Its corners are made for 12 pixel margins.
+## Its height follows the path, since a marker can land anywhere between the
+## two lines, so only its width is set here.
+const DEFAULT_ZONE_STYLE := {
+	"width": 50, "margins": [12, 12, 12, 12], "stretch_h": 0, "stretch_v": 0,
+	"draw_center": true}
+
+## How wide the zone is drawn, as the style of the image chosen for it says.
+var zone_width: float = DEFAULT_ZONE_STYLE["width"]
 var rendering: bool
 
 var input_disabled: bool
 
 var _default_ball_texture: Texture2D
 var custom_ball_name: String
+
+var _default_zone_texture: Texture2D
+var custom_zone_name: String
 
 var is_video_track: bool = false
 var _video_resync: int = 0
@@ -229,6 +238,73 @@ func set_custom_ball(file_name: String) -> void:
 			custom_ball_name = ""
 			printerr("could not read ball image: " + file_name)
 	$Ball.texture = texture
+
+
+## Loads an image a user has supplied for the action zone, from the same
+## directory as the marker and ball images, and draws it the way it was last
+## set up. An empty name, or one that will not load, puts the built in zone back.
+func set_custom_zone(file_name: String) -> void:
+	if _default_zone_texture == null:
+		_default_zone_texture = $ActionZone.texture
+	custom_zone_name = file_name
+	var texture: Texture2D = _default_zone_texture
+	if file_name != "":
+		var image: Image = Data.read_image(Data.markers_dir.path_join(file_name))
+		if image != null and not image.is_empty():
+			texture = ImageTexture.create_from_image(image)
+		else:
+			custom_zone_name = ""
+			printerr("could not read action zone image: " + file_name)
+	$ActionZone.texture = texture
+	apply_zone_style(zone_style())
+
+
+## How the zone image chosen now is drawn: as it was last left, or as
+## default_zone_style() suggests for an image that has not been set up yet.
+## Each image keeps its own, so switching between them loses nothing.
+func zone_style() -> Dictionary:
+	var styles: Dictionary = Data.config.get_value('action_zone', 'styles', {})
+	var style := default_zone_style()
+	if styles.has(custom_zone_name):
+		style.merge(styles[custom_zone_name], true)
+	return style
+
+
+## A place to start from for the zone image chosen now. An image nobody has set
+## up yet is drawn at its own width, up to a point, with margins a quarter of
+## its shorter side, which keeps the corners of most rounded shapes whole.
+func default_zone_style() -> Dictionary:
+	if custom_zone_name == "":
+		return DEFAULT_ZONE_STYLE.duplicate(true)
+	var size := Vector2i($ActionZone.texture.get_size())
+	var width := mini(size.x, 200)
+	var margin := mini(int(mini(size.x, size.y) / 4.0), int(width / 2.0))
+	return {
+		"width": width, "margins": [margin, margin, margin, margin],
+		"stretch_h": 0, "stretch_v": 0, "draw_center": true}
+
+
+## Draws the zone with a style, without keeping it. The margins are in the
+## image's own pixels, and are drawn at that size whatever the zone's size.
+func apply_zone_style(style: Dictionary) -> void:
+	var zone: NinePatchRect = $ActionZone
+	var margins: Array = style["margins"]
+	zone.patch_margin_left = margins[0]
+	zone.patch_margin_top = margins[1]
+	zone.patch_margin_right = margins[2]
+	zone.patch_margin_bottom = margins[3]
+	zone.axis_stretch_horizontal = style["stretch_h"] as NinePatchRect.AxisStretchMode
+	zone.axis_stretch_vertical = style["stretch_v"] as NinePatchRect.AxisStretchMode
+	zone.draw_center = style["draw_center"]
+	zone_width = style["width"]
+	update_action_zone()
+
+
+## Keeps a style as the one for the zone image chosen now.
+func save_zone_style(style: Dictionary) -> void:
+	var styles: Dictionary = Data.config.get_value('action_zone', 'styles', {})
+	styles[custom_zone_name] = style
+	Data.set_config('action_zone', 'styles', styles)
 
 
 func get_ball_depth() -> float:
@@ -828,9 +904,9 @@ func update_action_zone() -> void:
 	# reach as far as they appear to.
 	var top: float = $TopLine.position.y
 	var bottom: float = $BottomLine.position.y
-	$ActionZone.size = Vector2(ACTION_ZONE_WIDTH, bottom - top)
+	$ActionZone.size = Vector2(zone_width, bottom - top)
 	$ActionZone.position = Vector2(
-		action_zone_position() - ACTION_ZONE_WIDTH * 0.5, top)
+		action_zone_position() - zone_width * 0.5, top)
 	$Ball.position.x = playhead_position()
 
 

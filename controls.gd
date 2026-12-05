@@ -19,6 +19,7 @@ func _ready() -> void:
 	load_tracks()
 	$Tracks/TrackSelection.get_popup().window_input.connect(_on_track_popup_input)
 	get_window().files_dropped.connect(_on_files_dropped)
+	_setup_use_image_dialog()
 
 
 func _on_track_popup_input(event: InputEvent) -> void:
@@ -456,8 +457,9 @@ func _on_files_dropped(paths: PackedStringArray) -> void:
 		_on_marker_images_dropped(marker_images)
 
 
-## An image dropped in replaces whatever is being followed: the markers in
-## classic mode, the ball otherwise. Either way it joins the one shared list.
+## An image dropped in joins the one shared list and replaces what is being
+## followed. Outside classic mode that can only be the ball. Classic mode draws
+## both the markers and the zone they are read at, so it asks which.
 func _on_marker_images_dropped(source_paths: PackedStringArray) -> void:
 	DirAccess.make_dir_recursive_absolute(Data.markers_dir)
 	var last_name := ""
@@ -485,9 +487,43 @@ func _on_marker_images_dropped(source_paths: PackedStringArray) -> void:
 		last_name = file_name
 	if last_name != "":
 		if owner.classic_mode:
-			%Options.select_marker_image(last_name)
+			_ask_where_image_goes(last_name)
 		else:
 			%Options.select_ball_image(last_name)
+
+
+## The image a drop is asking about, while the question is open.
+var _image_to_place := ""
+## The question as the scene words it, with %s where the image's name goes.
+var _use_image_text := ""
+
+
+func _setup_use_image_dialog() -> void:
+	var dialog: ConfirmationDialog = %UseImageDialog
+	_use_image_text = dialog.dialog_text
+	# A button beside OK and Cancel can only be added from code.
+	dialog.add_button("  Action Zone  ", false, "zone")
+	dialog.confirmed.connect(func() -> void:
+		%Options.select_marker_image(_image_to_place))
+	# A button added beside OK and Cancel leaves the dialog open, and an open
+	# one would keep the margins dialog it leads to from opening over it.
+	dialog.custom_action.connect(func(_action: StringName) -> void:
+		dialog.hide()
+		%Options.select_zone_image(_image_to_place))
+
+
+## Closing without choosing still leaves the image in the list, to be picked
+## from the options later.
+func _ask_where_image_goes(file_name: String) -> void:
+	# Both lists are on show in classic mode, so both take the image in now,
+	# whichever ends up using it.
+	%Options.refresh_marker_images()
+	%Options.refresh_zone_images()
+	_image_to_place = file_name
+	var dialog: ConfirmationDialog = %UseImageDialog
+	dialog.dialog_text = _use_image_text % file_name if "%s" in _use_image_text else _use_image_text
+	dialog.reset_size()
+	dialog.popup_centered()
 
 
 func _on_track_files_selected(source_paths: PackedStringArray) -> void:
