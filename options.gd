@@ -64,6 +64,8 @@ func _ready():
 		$ActionZone/Label.text = "Action Zone: %d%%" % int(value * 100)
 	if config.has_section_key('path', 'marker_image'):
 		%Markers.custom_marker_name = config.get_value('path', 'marker_image')
+	if config.has_section_key('path', 'ball_image'):
+		owner.custom_ball_name = config.get_value('path', 'ball_image')
 	if config.has_section_key('path', 'classic_mode'):
 		$ClassicMode.set_pressed_no_signal(config.get_value('path', 'classic_mode'))
 	
@@ -75,16 +77,31 @@ func _ready():
 func _apply_classic_mode() -> void:
 	var enabled: bool = $ClassicMode.button_pressed
 	refresh_marker_images()
+	refresh_ball_images()
 	owner.set_classic_mode(enabled)
 	$ActionZone.visible = enabled
 	$MarkerImage.visible = enabled
+	$BallImage.visible = not enabled
 
 
 ## Lists whatever is in the markers directory, keeping the current choice
 ## selected, or falling back to the built in marker if it has gone.
 func refresh_marker_images() -> void:
-	var button: OptionButton = $MarkerImage/OptionButton
 	var chosen: String = %Markers.custom_marker_name
+	%Markers.set_custom_marker(_fill_image_list($MarkerImage/OptionButton, chosen))
+
+
+## The ball draws from the same images as the markers, so one dropped in is
+## there to pick for either.
+func refresh_ball_images() -> void:
+	var chosen: String = owner.custom_ball_name
+	owner.set_custom_ball(_fill_image_list($BallImage/OptionButton, chosen))
+
+
+## Fills a list with the built in choice and every image brought in, selecting
+## the chosen one. Returns the choice as it stands, which is empty if the image
+## it named is no longer there.
+func _fill_image_list(button: OptionButton, chosen: String) -> String:
 	button.clear()
 	button.add_item("Default")
 	var selected := 0
@@ -92,10 +109,8 @@ func refresh_marker_images() -> void:
 		button.add_item(file_name)
 		if file_name == chosen:
 			selected = button.item_count - 1
-	if selected == 0 and chosen != "":
-		chosen = ""
 	button.select(selected)
-	%Markers.set_custom_marker(chosen)
+	return chosen if selected != 0 else ""
 
 
 ## Brings a newly added image into the list and switches to it.
@@ -103,6 +118,20 @@ func select_marker_image(file_name: String) -> void:
 	%Markers.custom_marker_name = file_name
 	refresh_marker_images()
 	Data.set_config('path', 'marker_image', file_name)
+
+
+## Brings a newly added image into the list and makes it the ball.
+func select_ball_image(file_name: String) -> void:
+	owner.custom_ball_name = file_name
+	refresh_ball_images()
+	Data.set_config('path', 'ball_image', file_name)
+
+
+func _on_ball_image_selected(index: int) -> void:
+	var button: OptionButton = $BallImage/OptionButton
+	var file_name := "" if index == 0 else button.get_item_text(index)
+	owner.set_custom_ball(file_name)
+	Data.set_config('path', 'ball_image', file_name)
 
 
 func _on_marker_image_selected(index: int) -> void:
@@ -115,9 +144,12 @@ func _on_marker_image_selected(index: int) -> void:
 func _on_classic_mode_toggled(toggled: bool) -> void:
 	if toggled:
 		refresh_marker_images()
+	else:
+		refresh_ball_images()
 	owner.set_classic_mode(toggled)
 	$ActionZone.visible = toggled
 	$MarkerImage.visible = toggled
+	$BallImage.visible = not toggled
 	Data.set_config('path', 'classic_mode', toggled)
 
 

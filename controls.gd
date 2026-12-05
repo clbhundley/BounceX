@@ -456,12 +456,9 @@ func _on_files_dropped(paths: PackedStringArray) -> void:
 		_on_marker_images_dropped(marker_images)
 
 
-## Marker images only mean anything where markers are what is being read, so
-## they are taken while classic mode is on and turned away otherwise.
+## An image dropped in replaces whatever is being followed: the markers in
+## classic mode, the ball otherwise. Either way it joins the one shared list.
 func _on_marker_images_dropped(source_paths: PackedStringArray) -> void:
-	if not owner.classic_mode:
-		_show_notice("Marker images are only used in classic mode.")
-		return
 	DirAccess.make_dir_recursive_absolute(Data.markers_dir)
 	var last_name := ""
 	for source_path in source_paths:
@@ -480,14 +477,17 @@ func _on_marker_images_dropped(source_paths: PackedStringArray) -> void:
 			var source := FileAccess.open(source_path, FileAccess.READ)
 			var dest := FileAccess.open(dest_path, FileAccess.WRITE)
 			if not source or not dest:
-				_show_notice("Could not copy that marker image.")
+				_show_notice("Could not copy that image.")
 				continue
 			dest.store_buffer(source.get_buffer(source.get_length()))
 			source.close()
 			dest.close()
 		last_name = file_name
 	if last_name != "":
-		%Options.select_marker_image(last_name)
+		if owner.classic_mode:
+			%Options.select_marker_image(last_name)
+		else:
+			%Options.select_ball_image(last_name)
 
 
 func _on_track_files_selected(source_paths: PackedStringArray) -> void:

@@ -216,6 +216,23 @@ static func is_marker_image(file_path: String) -> bool:
 	return file_path.get_extension().to_lower() in MARKER_EXTENSIONS
 
 
+## Vectors are rasterised at the size they describe, the same way the built in
+## ones are, so an SVG sizes a marker or the ball by its own dimensions like
+## any other image does.
+static func read_image(file_path: String) -> Image:
+	if file_path.get_extension().to_lower() != "svg":
+		return Image.load_from_file(file_path)
+	var file := FileAccess.open(file_path, FileAccess.READ)
+	if not file:
+		return null
+	var source := file.get_buffer(file.get_length())
+	file.close()
+	var image := Image.new()
+	if image.load_svg_from_buffer(source) != OK:
+		return null
+	return image
+
+
 ## The marker images a user has brought in, by file name.
 func marker_images() -> PackedStringArray:
 	var found: PackedStringArray

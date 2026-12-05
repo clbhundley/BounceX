@@ -42,6 +42,10 @@ const ACTION_ZONE_WIDTH := 50.0
 var rendering: bool
 
 var input_disabled: bool
+
+var _default_ball_texture: Texture2D
+var custom_ball_name: String
+
 var is_video_track: bool = false
 var _video_resync: int = 0
 
@@ -207,6 +211,26 @@ func toggle_ball_visible(toggled: bool) -> void:
 	$Ball.modulate.a = max(float(toggled), 0.3)
 
 
+## Loads a ball image a user has supplied, by file name within the same
+## directory marker images are kept in. An empty name, or one that will not
+## load, puts the built in ball back rather than leaving nothing to follow.
+func set_custom_ball(file_name: String) -> void:
+	# Taken on first use rather than in _ready, since the options apply their
+	# saved choice before this node has finished readying.
+	if _default_ball_texture == null:
+		_default_ball_texture = $Ball.texture
+	custom_ball_name = file_name
+	var texture: Texture2D = _default_ball_texture
+	if file_name != "":
+		var image: Image = Data.read_image(Data.markers_dir.path_join(file_name))
+		if image != null and not image.is_empty():
+			texture = ImageTexture.create_from_image(image)
+		else:
+			custom_ball_name = ""
+			printerr("could not read ball image: " + file_name)
+	$Ball.texture = texture
+
+
 func get_ball_depth() -> float:
 	return abs(($Ball.position.y - BOTTOM) / (TOP - BOTTOM))
 
@@ -265,9 +289,42 @@ func frame_scrub(frame_movement: float) -> void:
 	%Markers.position_markers()
 
 
+## How close to either side of the window the pointer can come while dragging
+## before it is carried round to the other side.
+const SCRUB_WRAP_EDGE := 2.0
+
+## Where the pointer was when last seen during a drag, in viewport pixels, or
+## NAN while no drag is under way.
+var _scrub_drag_last_x := NAN
+
+## Scrubs by dragging, carrying the pointer round to the far side of the window
+## when it reaches an edge, so a drag can run on for as long as it needs to.
+## Movement is measured from the pointer's own positions rather than from
+## `relative`, which on some platforms includes the jump a warp makes. Any
+## event that seems to cover more than half the window is taken to be that jump
+## arriving late, and only resets where the next movement is measured from.
+func _scrub_drag(event: InputEventMouseMotion) -> void:
+	var width: float = get_viewport_rect().size.x
+	# Global rather than local, since the warp is made in viewport pixels.
+	var x: float = event.global_position.x
+	if not is_nan(_scrub_drag_last_x) and absf(x - _scrub_drag_last_x) < width * 0.5:
+		frame_scrub((x - _scrub_drag_last_x) / DRAG_RESISTANCE)
+	_scrub_drag_last_x = x
+	var wrapped_x := x
+	if x <= SCRUB_WRAP_EDGE:
+		wrapped_x = width - SCRUB_WRAP_EDGE - 1.0
+	elif x >= width - SCRUB_WRAP_EDGE - 1.0:
+		wrapped_x = SCRUB_WRAP_EDGE + 1.0
+	if wrapped_x != x:
+		get_viewport().warp_mouse(Vector2(wrapped_x, event.global_position.y))
+		_scrub_drag_last_x = wrapped_x
+
+
 func _on_gui_input(event):
 	if input_disabled:
 		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_scrub_drag_last_x = event.global_position.x if event.pressed else NAN
 	if not %Record.button_pressed and _has_track_loaded():
 		if event.is_action_pressed('mouse_wheel_up'):
 			if $Markers.selected_marker:
@@ -283,7 +340,7 @@ func _on_gui_input(event):
 				frame_scrub(-MOUSE_WHEEL_ACCELERATOR if shift_pressed else -1)
 		elif event is InputEventMouseMotion:
 			if event.button_mask & MOUSE_BUTTON_LEFT:
-				frame_scrub(event.relative.x / DRAG_RESISTANCE)
+				_scrub_drag(event)
 	elif event is InputEventMouseButton and event.is_pressed():
 		if event.button_mask & MOUSE_BUTTON_LEFT and %Record.button_pressed:
 			var depth = (event.position.y - BOTTOM) / (TOP - BOTTOM)
